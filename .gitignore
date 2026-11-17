@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+backups/
+.pytest_cache/
+*.backup_*
+# Local backup files
+*.backup_*

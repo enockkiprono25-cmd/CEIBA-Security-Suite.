@@ -8,3 +8,23 @@ backups/
 *.backup_*
 # Local backup files
 *.backup_*
+
+# Deployment and security protection
+.venv/
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# Local backups and temporary files
+app_before_*.py
+*_before_*.py
+*.tmp
+
+# Local diagnostic scripts
+check_login.py
+
+# Editor and template backup files
+*.bak

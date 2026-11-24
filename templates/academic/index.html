@@ -1,0 +1,1095 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>CEIBA | Academic Centre</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #080e1b;
+            color: #e8f1ff;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #0c1525;
+            border-right: 1px solid #1d3049;
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .brand-icon, .avatar {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            background: #1268c5;
+            border-radius: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .brand h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .brand span {
+            font-size: 10px;
+            color: #8da5c4;
+            letter-spacing: 1px;
+        }
+
+        .new-chat {
+            padding: 12px;
+            border: 1px solid #24517e;
+            background: #112b49;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            margin-bottom: 28px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            color: #7289a8;
+            letter-spacing: 1.5px;
+            margin: 12px 10px;
+        }
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #aebed3;
+            font-size: 14px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #142b47;
+            color: #61b5ff;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid #1d3049;
+            padding-top: 20px;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .user-details span {
+            color: #8294ad;
+            font-size: 11px;
+        }
+
+        .logout {
+            width: 100%;
+            padding: 11px;
+            color: #ff9b9b;
+            background: #2b1924;
+            border: 1px solid #583044;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .main-panel {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            min-height: 85px;
+            padding: 20px 35px;
+            border-bottom: 1px solid #1d3049;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .breadcrumb {
+            color: #8294ad;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .topbar h3 {
+            margin: 5px 0 0;
+        }
+
+        .status {
+            color: #70d9a0;
+            font-size: 11px;
+        }
+
+        .content {
+            max-width: 1250px;
+            margin: auto;
+            padding: 35px;
+        }
+
+        .intro {
+            margin-bottom: 28px;
+        }
+
+        .intro h1 {
+            margin-bottom: 8px;
+            font-size: 27px;
+        }
+
+        .muted {
+            color: #9aabc2;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: minmax(280px, 0.85fr) minmax(320px, 1.4fr);
+            gap: 22px;
+        }
+
+        .panel {
+            background: #101d31;
+            border: 1px solid #1d3049;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: #17263b;
+            color: white;
+            border: 1px solid #30445f;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .form-control:focus {
+            outline: 1px solid #3298ed;
+        }
+
+        label {
+            display: block;
+            margin-top: 17px;
+            font-size: 13px;
+            color: #b7c9df;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            border: 0;
+            border-radius: 7px;
+            background: #1268c5;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .primary-btn:hover {
+            background: #197bdc;
+        }
+
+        .course-card {
+            padding: 18px;
+            margin-top: 15px;
+            background: #14243a;
+            border: 1px solid #263c58;
+            border-radius: 9px;
+        }
+
+        .course-card h4 {
+            margin: 0 0 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #173e69;
+            color: #8fcaff;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        .document-placeholder {
+            padding: 25px;
+            text-align: center;
+            border: 1px dashed #38516e;
+            border-radius: 9px;
+            color: #9aabc2;
+        }
+
+        .alert {
+            padding: 13px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+            background: #183b35;
+            color: #a4edc5;
+        }
+
+        .ask-ceiba {
+            margin-top: 18px;
+            padding-top: 15px;
+            border-top: 1px solid #263c58;
+        }
+
+        .ask-ceiba h4 {
+            margin: 0 0 8px;
+            color: #8fcaff;
+        }
+
+        .ask-ceiba textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        .ask-ceiba button {
+            padding: 10px 15px;
+            margin-top: 10px;
+            border: 0;
+            border-radius: 7px;
+            background: #1268c5;
+            color: white;
+            cursor: pointer;
+        }
+
+        .ask-ceiba button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .ask-result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 7px;
+            background: #17263b;
+            color: #d8e8fa;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        .ask-result:empty {
+            display: none;
+        }
+
+        .ask-result.error {
+            color: #ffb0b0;
+            border: 1px solid #70404a;
+        }
+
+        .ask-result.success {
+            border: 1px solid #24517e;
+        }
+
+        .ask-result .table-scroll {
+            max-width: 100%;
+            overflow-x: auto;
+            margin: 14px 0;
+            border-radius: 6px;
+        }
+
+        .ask-result table {
+            width: 100%;
+            min-width: 480px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .ask-result th,
+        .ask-result td {
+            padding: 10px;
+            border: 1px solid #35516f;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .ask-result th {
+            background: #203b59;
+            color: #ffffff;
+        }
+
+        .ask-result td {
+            background: #192d45;
+        }
+
+        .ask-result h2,
+        .ask-result h3 {
+            margin: 18px 0 9px;
+            color: #8ec5ff;
+        }
+
+        .ask-result h2 {
+            font-size: 17px;
+        }
+
+        .ask-result h3 {
+            font-size: 15px;
+        }
+
+        .ask-result p {
+            margin: 9px 0;
+            line-height: 1.65;
+        }
+
+        .ask-result ul,
+        .ask-result ol {
+            padding-left: 25px;
+            margin: 10px 0;
+            line-height: 1.7;
+        }
+
+        .ask-result li {
+            margin-bottom: 5px;
+        }
+
+        .ask-result strong {
+            color: #ffffff;
+        }
+
+        .ask-result em {
+            color: #b9d7f5;
+        }
+
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .app-shell {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+            }
+
+            .sidebar-bottom {
+                margin-top: 20px;
+            }
+
+            .topbar {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CEIBA</h2>
+                <span>INTELLIGENCE SYSTEM</span>
+            </div>
+        </div>
+
+        <a class="new-chat" href="{{ url_for('assistant') }}">
+            + New Conversation
+        </a>
+
+        <nav>
+            <p class="nav-label">WORKSPACE</p>
+
+            <a class="nav-item" href="{{ url_for('assistant') }}">
+                Assistant
+            </a>
+
+            <a class="nav-item" href="{{ url_for('dashboard') }}">
+                Security Centre
+            </a>
+
+            <a class="nav-item active" href="{{ url_for('academic_centre') }}">
+                Academic Centre
+            </a>
+
+            <a class="nav-item" href="#">
+                Tasks &amp; Schedule
+            </a>
+
+            <a class="nav-item" href="#">
+                Memory
+            </a>
+
+            <p class="nav-label">SYSTEM</p>
+            <a class="nav-item" href="#">
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="user-card">
+                <div class="avatar">
+                    {{ current_user.username[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ current_user.username }}</strong>
+                    <span>Authorized user</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+                <button type="submit" class="logout">
+                    Sign out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main-panel">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">
+                    WORKSPACE / ACADEMIC CENTRE
+                </span>
+                <h3>Academic Workspace</h3>
+            </div>
+
+            <div class="status">
+                ● INTERFACE ONLINE
+            </div>
+        </header>
+
+        <div class="content">
+
+            <div class="intro">
+                <h1>Academic Centre</h1>
+                <p class="muted">
+                    Welcome, {{ user.username }}.
+                    Manage your courses and academic learning materials.
+                </p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="grid">
+
+                <section class="panel">
+
+                    <h3>Create a Course</h3>
+
+                    <p class="muted">
+                        Organize your academic work by course.
+                    </p>
+
+                    <form method="POST">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label>Course Name</label>
+                        <input class="form-control"
+                               type="text"
+                               name="name"
+                               maxlength="150"
+                               placeholder="e.g. Computer Security"
+                               required>
+
+                        <label>Course Code</label>
+                        <input class="form-control"
+                               type="text"
+                               name="course_code"
+                               maxlength="50"
+                               placeholder="e.g. COSF 215">
+
+                        <label>Description</label>
+                        <textarea class="form-control"
+                                  name="description"
+                                  maxlength="500"
+                                  rows="4"
+                                  placeholder="Optional course description"></textarea>
+
+                        <button class="primary-btn" type="submit">
+                            Create Course
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <section>
+
+                    <div class="panel">
+
+                        <h3>My Courses</h3>
+
+                        <p class="muted">
+                            Your registered academic courses.
+                        </p>
+
+                        {% if courses %}
+
+                            {% for course in courses %}
+
+                                <div class="course-card">
+
+                                    <h4>{{ course.name }}</h4>
+
+                                    {% if course.course_code %}
+                                        <span class="badge">
+                                            {{ course.course_code }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if course.description %}
+                                        <p class="muted">
+                                            {{ course.description }}
+                                        </p>
+                                    {% endif %}
+
+                                    <small class="muted">
+                                        Created:
+                                        {{ course.created_at.strftime('%d %b %Y') }}
+                                    </small>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="muted">
+                                You haven't created any courses yet.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                                    <div class="panel">
+
+                    <h3>Academic Document Library</h3>
+
+                    <p class="muted">
+                        Upload and organize your academic learning materials.
+                    </p>
+
+                    {% if courses %}
+
+                    <form method="POST"
+                          action="{{ url_for('upload_academic_document') }}"
+                          enctype="multipart/form-data">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <label>Select Course</label>
+
+                        <select class="form-control"
+                                name="course_id"
+                                required>
+
+                            <option value="">Choose a course</option>
+
+                            {% for course in courses %}
+                                <option value="{{ course.id }}">
+                                    {{ course.course_code or course.name }}
+                                    — {{ course.name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <label>Select Document</label>
+
+                        <input class="form-control"
+                               type="file"
+                               name="document"
+                               accept=".pdf,.docx,.pptx"
+                               required>
+
+                        <small class="muted">
+                            Supported formats: PDF, DOCX and PPTX.
+                            Maximum size: 16 MB.
+                        </small>
+
+                        <button class="primary-btn" type="submit">
+                            Upload Document
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                        <p class="muted">
+                            Create a course before uploading documents.
+                        </p>
+
+                    {% endif %}
+
+                    <hr style="border-color:#263c58; margin:25px 0;">
+
+                    <h3>Uploaded Documents</h3>
+
+                    {% if documents %}
+
+                        {% for document in documents %}
+
+                            <div class="course-card">
+
+                                <h4>{{ document.original_filename }}</h4>
+
+                                <span class="badge">
+                                    {{ document.file_type|upper }}
+                                </span>
+
+                                <p class="muted">
+                                    Course: {{ document.course.name }}
+                                </p>
+
+                                <p class="muted">
+                                    Status: {{ document.processing_status|title }}
+                                </p>
+
+                                <small class="muted">
+                                    Uploaded:
+                                    {{ document.uploaded_at.strftime('%d %b %Y') }}
+                                </small>
+
+                                <p class="muted">
+                                    Questions organized:
+                                    {{ document.questions|length }}
+                                </p>
+
+                                {% if document.processing_status == "processed" %}
+
+                                    <div class="ask-ceiba">
+
+                                        <h4>Ask CEIBA about this document</h4>
+
+                                        <p class="muted">
+                                            Ask a question using information
+                                            extracted from this document.
+                                        </p>
+
+                                        <form class="ask-form"
+                                              data-url="{{ url_for('ask_academic_document', document_id=document.id) }}">
+
+                                            <textarea
+                                                class="form-control"
+                                                name="question"
+                                                maxlength="4000"
+                                                placeholder="e.g. Explain the main concepts in this document."
+                                                required></textarea>
+
+                                            <button type="submit">
+                                                Ask CEIBA
+                                            </button>
+
+                                        </form>
+
+                                        <div class="ask-result"
+                                             aria-live="polite"></div>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <p class="muted">
+                                        Ask CEIBA will become available
+                                        after document processing.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="document-placeholder">
+                            <strong>No documents uploaded yet.</strong>
+                            <p>Your uploaded academic materials will appear here.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+</section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+function renderSafeMarkdown(container, markdown) {
+    container.replaceChildren();
+
+    const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+
+    function appendInline(parent, text) {
+        const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = pattern.exec(text)) !== null) {
+            if (match.index > lastIndex) {
+                parent.appendChild(
+                    document.createTextNode(text.slice(lastIndex, match.index))
+                );
+            }
+
+            const token = match[0];
+            const element = document.createElement(
+                token.startsWith("**") ? "strong" : "em"
+            );
+
+            element.textContent = token.startsWith("**")
+                ? token.slice(2, -2)
+                : token.slice(1, -1);
+
+            parent.appendChild(element);
+            lastIndex = pattern.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+            parent.appendChild(
+                document.createTextNode(text.slice(lastIndex))
+            );
+        }
+    }
+
+    function isTableSeparator(line) {
+        return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+    }
+
+    function splitTableRow(line) {
+        return line.trim()
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map(cell => cell.trim());
+    }
+
+    function appendParagraph(text) {
+        const paragraph = document.createElement("p");
+        appendInline(paragraph, text);
+        container.appendChild(paragraph);
+    }
+
+    let index = 0;
+
+    while (index < lines.length) {
+        const line = lines[index];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+            index++;
+            continue;
+        }
+
+        // Markdown headings using # symbols.
+        const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+
+        if (heading) {
+            const element = document.createElement(
+                heading[1].length === 1 ? "h2" : "h3"
+            );
+            appendInline(element, heading[2]);
+            container.appendChild(element);
+            index++;
+            continue;
+        }
+
+        // Markdown-style underlined headings.
+        if (
+            index + 1 < lines.length &&
+            /^[-=]{3,}\s*$/.test(lines[index + 1].trim())
+        ) {
+            const element = document.createElement("h2");
+            appendInline(element, trimmed);
+            container.appendChild(element);
+            index += 2;
+            continue;
+        }
+
+        // Comparison and evidence tables.
+        if (
+            trimmed.includes("|") &&
+            index + 1 < lines.length &&
+            isTableSeparator(lines[index + 1])
+        ) {
+            const rows = [splitTableRow(line)];
+            index += 2;
+
+            while (
+                index < lines.length &&
+                lines[index].trim().includes("|") &&
+                lines[index].trim() !== ""
+            ) {
+                rows.push(splitTableRow(lines[index]));
+                index++;
+            }
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "table-scroll";
+
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+            const headerRow = document.createElement("tr");
+
+            rows[0].forEach(value => {
+                const cell = document.createElement("th");
+                appendInline(cell, value);
+                headerRow.appendChild(cell);
+            });
+
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+
+            rows.slice(1).forEach(row => {
+                const tableRow = document.createElement("tr");
+
+                rows[0].forEach((_, columnIndex) => {
+                    const cell = document.createElement("td");
+                    appendInline(cell, row[columnIndex] || "");
+                    tableRow.appendChild(cell);
+                });
+
+                tbody.appendChild(tableRow);
+            });
+
+            table.appendChild(tbody);
+            wrapper.appendChild(table);
+            container.appendChild(wrapper);
+            continue;
+        }
+
+        // Unordered lists.
+        if (/^\s*[-*]\s+/.test(line)) {
+            const list = document.createElement("ul");
+
+            while (
+                index < lines.length &&
+                /^\s*[-*]\s+/.test(lines[index])
+            ) {
+                const item = document.createElement("li");
+                appendInline(
+                    item,
+                    lines[index].replace(/^\s*[-*]\s+/, "")
+                );
+                list.appendChild(item);
+                index++;
+            }
+
+            container.appendChild(list);
+            continue;
+        }
+
+        // Numbered lists.
+        if (/^\s*\d+[.)]\s+/.test(line)) {
+            const list = document.createElement("ol");
+
+            while (
+                index < lines.length &&
+                /^\s*\d+[.)]\s+/.test(lines[index])
+            ) {
+                const item = document.createElement("li");
+                appendInline(
+                    item,
+                    lines[index].replace(/^\s*\d+[.)]\s+/, "")
+                );
+                list.appendChild(item);
+                index++;
+            }
+
+            container.appendChild(list);
+            continue;
+        }
+
+        // Ignore standalone Markdown horizontal separators.
+        if (/^[-*_]{3,}$/.test(trimmed)) {
+            index++;
+            continue;
+        }
+
+        // Ordinary paragraphs and preserved line breaks.
+        const paragraph = document.createElement("p");
+        appendInline(paragraph, trimmed);
+        index++;
+
+        while (
+            index < lines.length &&
+            lines[index].trim() !== "" &&
+            !/^#{1,3}\s+/.test(lines[index].trim()) &&
+            !/^\s*[-*]\s+/.test(lines[index]) &&
+            !/^\s*\d+[.)]\s+/.test(lines[index]) &&
+            !(
+                index + 1 < lines.length &&
+                /^[-=]{3,}\s*$/.test(lines[index + 1].trim())
+            ) &&
+            !(
+                lines[index].trim().includes("|") &&
+                index + 1 < lines.length &&
+                isTableSeparator(lines[index + 1])
+            )
+        ) {
+            paragraph.appendChild(document.createElement("br"));
+            appendInline(paragraph, lines[index].trim());
+            index++;
+        }
+
+        container.appendChild(paragraph);
+    }
+}
+
+document.querySelectorAll(".ask-form").forEach((form) => {
+
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const questionField = form.querySelector(
+            'textarea[name="question"]'
+        );
+
+        const button = form.querySelector("button");
+        const result = form.parentElement.querySelector(".ask-result");
+
+        const question = questionField.value.trim();
+
+        if (!question) {
+            result.textContent = "Please enter a question.";
+            result.className = "ask-result error";
+            return;
+        }
+
+        const csrfToken = document.querySelector(
+            'meta[name="csrf-token"]'
+        ).content;
+
+        button.disabled = true;
+        button.textContent = "Thinking...";
+        result.textContent = "CEIBA is processing your question...";
+        result.className = "ask-result";
+
+        try {
+
+            const response = await fetch(form.dataset.url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    question: question
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || "The request could not be completed."
+                );
+            }
+
+            renderSafeMarkdown(result, data.reply);
+            result.className = "ask-result success";
+
+        } catch (error) {
+
+            result.textContent = error.message;
+            result.className = "ask-result error";
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent = "Ask CEIBA";
+
+        }
+
+    });
+
+});
+</script>
+
+</body>
+</html>

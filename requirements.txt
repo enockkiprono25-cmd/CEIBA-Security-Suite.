@@ -16,3 +16,17 @@ SQLAlchemy==2.0.51
 typing_extensions==4.16.0
 Werkzeug==3.1.8
 WTForms==3.2.2
+
+pypdf==7.1.0
+python-docx==1.2.0
+python-pptx==1.0.2
+
+# Production WSGI server
+gunicorn==23.0.0
+
+
+# PostgreSQL database driver
+psycopg[binary]==3.3.9
+
+# Database schema migrations
+Flask-Migrate==4.1.0

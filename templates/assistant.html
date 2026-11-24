@@ -1,0 +1,454 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEIBA | Intelligent Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css') }}">
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <h2>CEIBA</h2>
+                    <span>INTELLIGENCE SYSTEM</span>
+                </div>
+            </div>
+
+            <button class="new-chat" id="newChatBtn">+ New Conversation</button>
+            <div class="conversation-history">
+                <p class="nav-label">RECENT CONVERSATIONS</p>
+                <div id="conversationList">
+                    <p class="history-empty">No conversations yet.</p>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-label">WORKSPACE</p>
+                <a class="nav-item active" href="{{ url_for('assistant') }}">◈ Assistant</a>
+                <a class="nav-item" href="{{ url_for('dashboard') }}">⌂ Security Centre</a>
+                <a class="nav-item" href="{{ url_for('academic_centre') }}">Academic Centre</a>
+                <a class="nav-item" href="#">◷ Tasks & Schedule</a>
+                <a class="nav-item" href="#">◎ Memory</a>
+
+                <p class="nav-label second-label">SYSTEM</p>
+                <a class="nav-item" href="#">⚙ Settings</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="user-card">
+                    <div class="avatar">{{ current_user.username[0]|upper }}</div>
+                    <div class="user-details">
+                        <strong>{{ current_user.username }}</strong>
+                        <span>Authorized user</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="logout">Sign out</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">WORKSPACE / ASSISTANT</span>
+                    <h3>Intelligent Assistant</h3>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" id="summarizeBtn" class="summary-button">
+                        Summarize Conversation
+                    </button>
+
+                    <div class="system-status">
+                        <span class="status-dot"></span>
+                        INTERFACE ONLINE
+                    </div>
+                </div>
+            </header>
+
+            <section class="chat-workspace">
+
+                <div class="welcome" id="welcomeScreen">
+                    <div class="orb">C</div>
+
+                    <p class="eyebrow">CEIBA INTELLIGENCE</p>
+                    <h1>How can I assist you today?</h1>
+
+                    <p class="welcome-description">
+                        Your personal workspace for learning, productivity,
+                        organization and security awareness.
+                    </p>
+
+                    <div class="suggestion-grid">
+                        <button class="suggestion" data-prompt="Help me understand a programming concept.">
+                            <span>⌘</span>
+                            <strong>Learn something</strong>
+                            <small>Explore programming and technology</small>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Help me organize my study schedule.">
+                            <span>◷</span>
+                            <strong>Plan my studies</strong>
+                            <small>Organize learning activities</small>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Explain how CEIBA security monitoring works.">
+                            <span>◈</span>
+                            <strong>Explore security</strong>
+                            <small>Understand security concepts</small>
+                        </button>
+
+                        <button class="suggestion" data-prompt="Help me organize my tasks.">
+                            <span>▤</span>
+                            <strong>Organize tasks</strong>
+                            <small>Structure your daily activities</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="summary-card" id="summaryCard" hidden>
+                    <div class="summary-card-header">
+                        <strong>CEIBA CONVERSATION SUMMARY</strong>
+                        <button type="button" id="closeSummaryBtn" aria-label="Close summary">?</button>
+                    </div>
+                    <p id="summaryTitle"></p>
+                    <p id="summaryText"></p>
+                    <small id="summaryMeta"></small>
+                </div>
+
+                <div class="message-area" id="messageArea"></div>
+
+                <div class="composer">
+                    <form id="chatForm">
+                        <textarea id="messageInput" placeholder="Message CEIBA..." rows="1" maxlength="4000"
+                            required></textarea>
+
+                        <div class="composer-footer">
+                            <span>CEIBA Assistant · Responses may require verification</span>
+                            <button type="submit" id="sendBtn">Send ↑</button>
+                        </div>
+                    </form>
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                CEIBA · CONTROLLED INTELLIGENCE WORKSPACE
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        const input = document.getElementById("messageInput");
+        const form = document.getElementById("chatForm");
+        const messageArea = document.getElementById("messageArea");
+        const welcomeScreen = document.getElementById("welcomeScreen");
+        const conversationList = document.getElementById("conversationList");
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+
+        let currentConversationId = null;
+
+
+        function addMessage(text, sender) {
+            welcomeScreen.style.display = "none";
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "message " + sender;
+
+            const label = document.createElement("div");
+            label.className = "message-label";
+            label.textContent = sender === "user" ? "YOU" : "CEIBA";
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+            content.textContent = text;
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(content);
+            messageArea.appendChild(wrapper);
+
+            messageArea.scrollTop = messageArea.scrollHeight;
+        }
+
+
+        // Create a new conversation
+        async function createConversation() {
+            const response = await fetch("/api/assistant/conversations", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not create conversation.");
+            }
+
+            currentConversationId = data.id;
+            sessionStorage.setItem('ceiba_active_conversation', data.id);
+
+            messageArea.replaceChildren();
+            welcomeScreen.style.display = "flex";
+            input.value = "";
+
+            await loadConversationHistory();
+
+            return data.id;
+        }
+
+
+        // Load conversation history
+        async function loadConversationHistory() {
+            const response = await fetch("/api/assistant/conversations");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not load conversations.");
+            }
+
+            conversationList.replaceChildren();
+
+            if (data.conversations.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "history-empty";
+                empty.textContent = "No conversations yet.";
+                conversationList.appendChild(empty);
+                return;
+            }
+
+            data.conversations.forEach(conversation => {
+                const button = document.createElement("button");
+
+                button.className = "history-item";
+                button.textContent = conversation.title;
+                button.title = conversation.title;
+
+                if (conversation.id === currentConversationId) {
+                    button.classList.add("active");
+                }
+
+                button.addEventListener("click", () => {
+                    openConversation(conversation.id);
+                });
+
+                conversationList.appendChild(button);
+            });
+        }
+
+
+        // Open a saved conversation
+        async function openConversation(conversationId) {
+            try {
+                const response = await fetch(
+                    `/api/assistant/conversations/${encodeURIComponent(conversationId)}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not open conversation.");
+                }
+
+                currentConversationId = data.id;
+            sessionStorage.setItem('ceiba_active_conversation', data.id);
+                messageArea.replaceChildren();
+                welcomeScreen.style.display = "none";
+
+                if (data.messages.length === 0) {
+                    welcomeScreen.style.display = "flex";
+                }
+
+                data.messages.forEach(message => {
+                    addMessage(message.content, message.role);
+                });
+
+                await loadConversationHistory();
+
+            } catch (error) {
+                console.error("Conversation loading failed:", error);
+                alert(error.message);
+            }
+        }
+
+
+        // Send a message
+        async function sendMessage(text) {
+            const cleanText = text.trim();
+
+            if (!cleanText) return;
+
+            const sendBtn = document.getElementById("sendBtn");
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending...";
+
+            try {
+                if (!currentConversationId) {
+                    await createConversation();
+                }
+
+                addMessage(cleanText, "user");
+                input.value = "";
+
+                const response = await fetch("/api/assistant/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        message: cleanText,
+                        conversation_id: currentConversationId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Request failed.");
+                }
+
+                addMessage(data.reply, "assistant");
+
+                await loadConversationHistory();
+
+            } catch (error) {
+                addMessage(
+                    "I couldn't process that message. " + error.message,
+                    "assistant"
+                );
+
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Send ↑";
+                input.focus();
+            }
+        }
+
+
+
+        // Generate and display a conversation summary.
+        const summarizeBtn = document.getElementById("summarizeBtn");
+        const summaryCard = document.getElementById("summaryCard");
+        const closeSummaryBtn = document.getElementById("closeSummaryBtn");
+
+        summarizeBtn.addEventListener("click", async () => {
+
+            if (!currentConversationId) {
+                alert("Please select a conversation first.");
+                return;
+            }
+
+            summarizeBtn.disabled = true;
+            summarizeBtn.textContent = "Summarizing...";
+
+            try {
+                const response = await fetch(
+                    `/api/assistant/conversations/${encodeURIComponent(currentConversationId)}/summary`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not generate summary.");
+                }
+
+                document.getElementById("summaryTitle").textContent =
+                    data.title || "Untitled conversation";
+
+                document.getElementById("summaryText").textContent =
+                    data.summary;
+
+                document.getElementById("summaryMeta").textContent =
+                    `${data.message_count} messages processed`;
+
+                summaryCard.hidden = false;
+
+            } catch (error) {
+                alert("Summary failed: " + error.message);
+
+            } finally {
+                summarizeBtn.disabled = false;
+                summarizeBtn.textContent = "Summarize Conversation";
+            }
+        });
+
+        closeSummaryBtn.addEventListener("click", () => {
+            summaryCard.hidden = true;
+        });
+
+
+        // Submit message
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            sendMessage(input.value);
+        });
+
+
+        // Suggestion buttons
+        document.querySelectorAll(".suggestion").forEach(button => {
+            button.addEventListener("click", () => {
+                input.value = button.dataset.prompt;
+                input.focus();
+            });
+        });
+
+
+        // Start a blank conversation without creating a database record
+        document.getElementById("newChatBtn").addEventListener("click", async () => {
+            currentConversationId = null;
+            sessionStorage.removeItem("ceiba_active_conversation");
+
+            messageArea.replaceChildren();
+            welcomeScreen.style.display = "flex";
+            input.value = "";
+
+            await loadConversationHistory();
+            input.focus();
+        });
+
+
+        // Keyboard shortcut
+        input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
+// Restore the active conversation after page loading.
+(async function restoreActiveConversation() {
+    try {
+        await loadConversationHistory();
+
+        const savedId = sessionStorage.getItem(
+            "ceiba_active_conversation"
+        );
+
+        if (savedId) {
+            await openConversation(savedId);
+        }
+
+    } catch (error) {
+        console.error("Conversation restoration failed:", error);
+    }
+})();
+            </script>
+</body>
+
+</html>

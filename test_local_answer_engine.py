@@ -89,3 +89,22 @@ def test_empty_context_returns_insufficient_evidence_message():
     )
 
     assert "couldn't find relevant information" in answer.lower()
+
+def test_answer_includes_relevant_following_explanation():
+    context = """
+[Source: PAGE 3]
+Python functions are reusable blocks of code that perform
+specific tasks. They can accept parameters and return values.
+"""
+
+    answer = generate_local_answer(
+        "Explain Python functions.",
+        context
+    )
+
+    normalized_answer = " ".join(answer.split())
+
+    assert "reusable blocks of code" in normalized_answer
+    assert "accept parameters" in normalized_answer
+    assert "return values" in normalized_answer
+    assert "PAGE 3" in answer

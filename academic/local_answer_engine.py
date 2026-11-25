@@ -98,7 +98,20 @@ def extract_sentences(text):
         cleaned.append(sentence)
 
     return cleaned
+def is_continuation_sentence(sentence):
+    """
+    Identify sentences that clearly continue an explanation
+    from the preceding sentence.
+    """
 
+    return bool(
+        re.match(
+            r"^(they|them|it|this|these|those|such|also|"
+            r"additionally|furthermore|moreover)\b",
+            sentence.strip(),
+            re.IGNORECASE
+        )
+    )
 
 def score_sentence(sentence, question_terms, question):
     """Score a sentence using keyword and concept-phrase relevance."""
@@ -389,6 +402,50 @@ def generate_local_answer(question, document_context):
 
         if len(selected) >= 4:
             break
+
+    # Include clearly related following sentences.
+    # This helps preserve explanations that continue
+    # using pronouns such as "they", "it" or "these".
+
+    if selected:
+
+        original_selections = list(selected)
+
+        for item in original_selections:
+
+            if len(selected) >= 4:
+                break
+
+            section_text = sections[item["section_index"]][1]
+            section_sentences = extract_sentences(section_text)
+
+            following_index = item["sentence_index"] + 1
+
+            if following_index >= len(section_sentences):
+                continue
+
+            following_sentence = section_sentences[following_index]
+
+            if not is_continuation_sentence(following_sentence):
+                continue
+
+            normalized = re.sub(
+                r"\W+",
+                " ",
+                following_sentence.lower()
+            ).strip()
+
+            if normalized in seen_sentences:
+                continue
+
+            seen_sentences.add(normalized)
+
+            selected.append({
+                "section_index": item["section_index"],
+                "sentence_index": following_index,
+                "reference": item["reference"],
+                "sentence": following_sentence
+            })
 
     if not selected:
         return (

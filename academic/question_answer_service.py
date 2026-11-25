@@ -7,7 +7,10 @@ offline intelligence system using ownership-aware retrieval.
 
 from academic.models import AcademicDocument
 
-from academic.teaching_engine_v2 import answer_teaching_request
+from academic.teaching_engine_v2 import (
+    answer_teaching_request,
+    can_handle_question
+)
 
 from academic.document_context import (
     retrieve_relevant_passages
@@ -62,23 +65,40 @@ def answer_document_question(
             "No extracted text is available for this document."
         )
 
-    # Answer using CEIBA Teaching Engine V2.
+    # Route recognized Information Security questions
+    # to the specialized teaching engine.
     try:
 
-        reply = answer_teaching_request(
-            document.extracted_text,
-            question
-        )
+        if can_handle_question(question):
+
+            reply = answer_teaching_request(
+                document.extracted_text,
+                question
+            )
+
+        else:
+
+            # General academic questions use document-grounded
+            # retrieval and the local answer engine.
+            context = retrieve_relevant_passages(
+                document.extracted_text,
+                question
+            )
+
+            reply = generate_local_answer(
+                question,
+                context
+            )
 
     except Exception as error:
 
         raise AcademicQuestionError(
-            "The CEIBA teaching engine could not process this question."
+            "The academic answer engine could not process this question."
         ) from error
 
     if not isinstance(reply, str) or not reply.strip():
         raise AcademicQuestionError(
-            "The CEIBA teaching engine returned an empty response."
+            "The academic answer engine returned an empty response."
         )
 
     return reply.strip()

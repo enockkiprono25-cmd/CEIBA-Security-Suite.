@@ -1962,6 +1962,69 @@ def teach_access_control_comparison(pages):
     return "\n".join(output)
 
 
+
+def can_handle_question(question):
+    """
+    Determine whether a question belongs to the
+    specialized Information Security teaching engine.
+
+    General academic questions should use document retrieval.
+    """
+
+    if not isinstance(question, str) or not question.strip():
+        return False
+
+    # Assignment requests must explicitly mention an assignment.
+    # Do not classify ordinary phrases such as "personal data"
+    # as assignment requests.
+    if re.search(r"\bassignments?\b", question, re.IGNORECASE):
+        return True
+
+    if detect_whole_unit_request(question):
+        return True
+
+    normalized = normalize_text(question)
+
+    comparison_words = {
+        "compare",
+        "differentiate",
+        "difference",
+        "distinguish",
+        "contrast"
+    }
+
+    asks_comparison = bool(
+        comparison_words.intersection(normalized.split())
+    )
+
+    if asks_comparison:
+        words = set(normalized.split())
+
+        if {"passive", "active"}.issubset(words):
+            return True
+
+        mentions_mac = (
+            "mac" in words
+            or {"mandatory", "access", "control"}.issubset(words)
+        )
+
+        mentions_dac = (
+            "dac" in words
+            or {"discretionary", "access", "control"}.issubset(words)
+        )
+
+        if mentions_mac and mentions_dac:
+            return True
+
+    if identify_concepts(question):
+        return True
+
+    if identify_topics(question):
+        return True
+
+    return False
+
+
 def answer_teaching_request(document_text, question):
     """
     Main entry point for CEIBA Teaching Engine V2.

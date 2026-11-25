@@ -127,7 +127,7 @@ def score_sentence(sentence, question_terms, question):
         score += 0.5
 
     sentence_lower = re.sub(
-        r"\\s+",
+        r"\s+",
         " ",
         sentence.lower()
     ).strip()
@@ -370,7 +370,7 @@ def generate_local_answer(question, document_context):
             continue
 
         normalized = re.sub(
-            r"\\W+",
+            r"\W+",
             " ",
             item["sentence"].lower()
         ).strip()

@@ -101,7 +101,7 @@ def extract_sentences(text):
 
 
 def score_sentence(sentence, question_terms, question):
-    """Score a complete sentence against the user's question."""
+    """Score a sentence using keyword and concept-phrase relevance."""
 
     sentence_terms = tokenize(sentence)
 
@@ -117,24 +117,63 @@ def score_sentence(sentence, question_terms, question):
         if len(term) >= 7
     )
 
-    # Reward broad coverage of the question.
     coverage = len(overlap) / max(len(question_terms), 1)
     score += coverage * 3.0
 
-    # Prefer informative sentences over very short fragments.
     if len(sentence) >= 70:
         score += 1.0
 
     if len(sentence) >= 250:
         score += 0.5
 
-    sentence_lower = sentence.lower()
+    sentence_lower = re.sub(
+        r"\\s+",
+        " ",
+        sentence.lower()
+    ).strip()
+
+    # Recognize adjacent concept phrases such as:
+    # primary key, foreign key, database normalization.
+    question_words = re.findall(
+        r"[a-zA-Z0-9_]+",
+        question.lower()
+    )
+
+    concept_phrases = []
+
+    for index in range(len(question_words) - 1):
+
+        first = question_words[index]
+        second = question_words[index + 1]
+
+        if (
+            first not in STOPWORDS
+            and second not in STOPWORDS
+            and len(first) > 2
+            and len(second) > 2
+        ):
+            concept_phrases.append(
+                f"{first} {second}"
+            )
+
+    for phrase in concept_phrases:
+
+        if phrase in sentence_lower:
+
+            position = sentence_lower.find(phrase)
+
+            # A concept introduced near the beginning of
+            # a sentence is more likely to be its main subject.
+            if position <= 30:
+                score += 6.0
+            else:
+                score += 3.0
 
     for phrase in NOISE_PHRASES:
+
         if phrase in sentence_lower:
             score -= 8.0
 
-    # Reward explanatory language.
     if any(word in sentence_lower for word in [
         "because", "therefore", "by using",
         "identify", "document", "evaluate",
@@ -314,67 +353,42 @@ def generate_local_answer(question, document_context):
         )
     )
 
-    selected_anchors = []
-    seen_anchors = set()
+    # Select sentences close to the strongest relevance score.
+    # This prevents unrelated neighbouring sentences from
+    # being added automatically.
 
-    for item in candidates:
+    best_score = candidates[0]["score"]
 
-        normalized = re.sub(
-            r"\W+",
-            " ",
-            item["sentence"].lower()
-        ).strip()
-
-        if normalized in seen_anchors:
-            continue
-
-        seen_anchors.add(normalized)
-        selected_anchors.append(item)
-
-        if len(selected_anchors) >= 4:
-            break
-
-    purpose_question = any(
-        term in question.lower()
-        for term in ("purpose", "objective", "aim")
-    )
+    relevance_threshold = best_score * 0.85
 
     selected = []
     seen_sentences = set()
 
-    for item in selected_anchors:
+    for item in candidates:
 
-        sentences = item["sentences"]
-        index = item["sentence_index"]
+        if item["score"] < relevance_threshold:
+            continue
 
-        context_count = 2 if purpose_question else 1
+        normalized = re.sub(
+            r"\\W+",
+            " ",
+            item["sentence"].lower()
+        ).strip()
 
-        end_index = min(
-            len(sentences),
-            index + context_count + 1
-        )
+        if normalized in seen_sentences:
+            continue
 
-        for context_index in range(index, end_index):
+        seen_sentences.add(normalized)
 
-            sentence = sentences[context_index]
+        selected.append({
+            "section_index": item["section_index"],
+            "sentence_index": item["sentence_index"],
+            "reference": item["reference"],
+            "sentence": item["sentence"]
+        })
 
-            normalized = re.sub(
-                r"\W+",
-                " ",
-                sentence.lower()
-            ).strip()
-
-            if normalized in seen_sentences:
-                continue
-
-            seen_sentences.add(normalized)
-
-            selected.append({
-                "section_index": item["section_index"],
-                "sentence_index": context_index,
-                "reference": item["reference"],
-                "sentence": sentence
-            })
+        if len(selected) >= 4:
+            break
 
     if not selected:
         return (

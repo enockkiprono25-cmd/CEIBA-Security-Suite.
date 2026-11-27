@@ -1,4 +1,7 @@
 ﻿import uuid
+import hashlib
+
+from sqlalchemy.exc import IntegrityError
 from pathlib import Path
 from datetime import datetime, timezone
 from werkzeug.utils import secure_filename
@@ -240,12 +243,42 @@ def upload_academic_document():
     try:
         uploaded_file.save(file_path)
 
-        # Extract readable text.
+        # Calculate SHA-256 hash of the uploaded file.
+        digest = hashlib.sha256()
+
+        with open(file_path, "rb") as uploaded:
+            for chunk in iter(
+                lambda: uploaded.read(1024 * 1024),
+                b""
+            ):
+                digest.update(chunk)
+
+        file_hash = digest.hexdigest()
+
+        # Check whether identical content already exists
+        # in this student's selected course.
+        existing_document = AcademicDocument.query.filter_by(
+            user_id=current_user.id,
+            course_id=course.id,
+            file_hash=file_hash
+        ).first()
+
+        if existing_document:
+            file_path.unlink(missing_ok=True)
+
+            flash(
+                "This document has already been uploaded "
+                "to this course."
+            )
+            return redirect(url_for("academic_centre"))
+
+        # Extract readable text only after duplicate checking.
         extracted_text = extract_text(file_path)
 
         document = AcademicDocument(
             user_id=current_user.id,
             course_id=course.id,
+            file_hash=file_hash,
             original_filename=original_filename,
             stored_filename=stored_filename,
             file_type=extension.lstrip("."),
@@ -264,6 +297,33 @@ def upload_academic_document():
             file_path.unlink()
 
         flash(str(exc))
+        return redirect(url_for("academic_centre"))
+
+    except IntegrityError:
+
+        db.session.rollback()
+
+        if file_path.exists():
+            file_path.unlink()
+
+        # A simultaneous upload may have inserted the same file.
+        existing_document = AcademicDocument.query.filter_by(
+            user_id=current_user.id,
+            course_id=course.id,
+            file_hash=file_hash
+        ).first()
+
+        if existing_document:
+            flash(
+                "This document has already been uploaded "
+                "to this course."
+            )
+        else:
+            app.logger.exception(
+                "Academic document integrity error."
+            )
+            flash("The document could not be uploaded.")
+
         return redirect(url_for("academic_centre"))
 
     except Exception:

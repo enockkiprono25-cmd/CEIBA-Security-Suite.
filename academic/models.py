@@ -38,6 +38,14 @@ class AcademicCourse(db.Model):
 
 class AcademicDocument(db.Model):
     __tablename__ = "academic_documents"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "user_id",
+            "course_id",
+            "file_hash",
+            name="uq_academic_document_content_per_course"
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
 
@@ -54,6 +62,11 @@ class AcademicDocument(db.Model):
         nullable=False,
         index=True
     )
+    file_hash = db.Column(
+        db.String(64),
+        nullable=True
+    )
+
 
     original_filename = db.Column(
         db.String(255),

@@ -1,115 +1,124 @@
 CEIBA Security Suite
 
-An AI-Assisted Cybersecurity and Academic Support Platform
+An AI-Assisted Academic Support and Cybersecurity Platform
 
-CEIBA Security Suite is a Python-based educational technology and cybersecurity project designed to bring together cybersecurity monitoring, security intelligence, incident processing, and AI-powered academic assistance.
+CEIBA Security Suite is a Python/Flask application combining an academic assistant with a rule-based cybersecurity event-processing component.
 
-The project aims to support students, teachers, and educational administrators through an integrated platform that combines digital security with accessible learning support.
+Features
 
-Project Objectives
+Academic Support
 
-- Improve cybersecurity awareness and threat monitoring in educational environments.
-- Support the identification and processing of suspicious security events.
-- Provide AI-assisted academic support for students and educators.
-- Enable secure information management and incident investigation.
-- Support local workflows with optional cloud AI enhancement.
-
-Core Components
-
-1. CEIBA SENTINEL – Cybersecurity Intelligence
-
-The cybersecurity component focuses on security monitoring and incident processing.
-
-Its development includes:
-
-- Security event collection and processing.
-- Windows Security event monitoring.
-- Threat identification and analysis.
-- Security alerts and incident investigation.
-- Security intelligence processing.
-
-2. CEIBA Academic Assistant
-
-The academic assistance component provides AI-powered learning support.
-
-Its capabilities include:
-
-- Academic document uploads.
+- User registration and authentication.
+- Course creation and academic document management.
 - PDF, DOCX and PPTX text extraction.
-- Contextual question answering using uploaded learning materials.
-- Academic information retrieval.
-- Conversation context and AI model routing.
+- Contextual academic question answering.
+- AI assistant conversations and conversation history.
+- Lightweight conversation summaries.
 - Configurable cloud AI integration.
 
-3. Application Architecture
+CEIBA SENTINEL – Cybersecurity
 
-The project uses a Python-based application architecture.
+- Structured security-event ingestion.
+- Event validation and severity classification.
+- Rule-based threat detection.
+- Privilege-change event investigation.
+- Critical security-event identification.
+- Repeated login-failure analysis.
+- Security incident creation and database persistence.
 
-Key technologies and components include:
+Current scope: The security engine processes submitted events. Live Windows Event Log collection, network scanning and packet capture are not yet implemented.
+
+Technology Stack
 
 - Python
 - Flask
+- Flask-SQLAlchemy
+- SQLAlchemy
+- Flask-Login
+- Flask-WTF
 - SQLite
-- HTML, CSS and JavaScript
-- AI-assisted processing
-- Local and configurable cloud AI integration
+- PostgreSQL support
+- pypdf
+- python-docx
+- python-pptx
 
-Repository Structure
+Project Structure
 
-The repository contains application components including:
+File or directory| Purpose
+"app.py"| Main Flask application
+"config.py"| Application configuration
+"models.py"| Database models
+"extensions.py"| Flask extensions
+"event_processor.py"| Security-event processing
+"threat_detector.py"| Rule-based detection engine
+"academic/"| Academic document processing
+"intelligence/"| AI assistant and intelligence services
+"requirements.txt"| Dependencies
 
-- "app.py" – Main application entry point.
-- "config.py" – Application configuration.
-- "event_processor.py" – Security event processing.
+Installation
 
-Additional modules and resources are maintained within the repository.
+1. Create a virtual environment
 
-Development Philosophy
+Windows PowerShell:
 
-CEIBA Security Suite is being developed around the following principles:
+py -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
 
-- Human-centred AI: Technology should support people rather than replace human judgement.
-- Security awareness: Improve understanding and handling of cybersecurity events.
-- Educational accessibility: Support students and teachers through accessible academic assistance.
-- Offline-first direction: Prioritize local processing and reduce dependence on continuous internet connectivity.
-- Responsible AI: Maintain human oversight over important decisions.
-- Extensibility: Allow future integration of additional security and AI capabilities.
+2. Install dependencies
 
-Current Development Status
+pip install -r requirements.txt
 
-CEIBA Security Suite is an evolving development project.
+3. Configure the application
 
-Existing application components cover academic document processing, AI-assisted learning support, application functionality, and cybersecurity event processing.
+Set the required secret key:
 
-Further development is intended to strengthen security monitoring, incident management, user access controls, reporting, and offline AI capabilities.
+$env:CEIBA_SECRET_KEY = "your-long-random-secret"
 
-Intended Users
+Optional configuration:
 
-- Students
-- Teachers and educators
-- Educational institutions
-- IT administrators
-- Cybersecurity learners and researchers
+- "DATABASE_URL" – Database connection.
+- "CEIBA_UPLOAD_FOLDER" – Academic document storage location.
+- "CEIBA_ENABLE_CLOUD" – Enables optional cloud AI.
+- "OPENAI_API_KEY" – Cloud AI authentication.
+- "CEIBA_SESSION_COOKIE_SECURE" – Secure session cookies when using HTTPS.
 
-Future Development
+Never publish real API keys or application secrets.
 
-Planned areas of development include:
+4. Run CEIBA
 
-- Enhanced phishing and suspicious-link detection.
-- Role-based student and teacher access.
-- Improved cybersecurity dashboards.
-- Security incident reporting.
-- Expanded offline AI capabilities.
-- More advanced threat intelligence and investigation.
-- Improved audit logging and security controls.
+python app.py
+
+Security and Responsible AI
+
+CEIBA is being developed around:
+
+- Human-centred AI.
+- Secure academic information management.
+- Transparent security-event analysis.
+- Human oversight.
+- Accessible learning support.
+- Offline-first development.
+- Responsible AI integration.
+
+Detection findings require human investigation and should not automatically be treated as proof of an attack.
+
+Development Roadmap
+
+- [x] User authentication.
+- [x] Academic document processing.
+- [x] Assistant conversation management.
+- [x] Rule-based security-event analysis.
+- [x] Security incident persistence.
+- [ ] Local generative AI integration.
+- [ ] Live Windows security-event collection.
+- [ ] Role-based teacher and student permissions.
+- [ ] Advanced security dashboard.
+- [ ] Expanded offline AI capabilities.
+- [ ] Automated testing and security auditing.
 
 Project Vision
 
-Our vision is to build an integrated, human-centred platform where cybersecurity protection and intelligent academic assistance work together to create safer and more inclusive digital learning environments.
-
-Disclaimer
-
-This project is under active development and should not be considered a replacement for professional enterprise cybersecurity solutions. Features and security capabilities should be independently tested before deployment in production environments.
+Our vision is to develop an integrated, human-centred platform where cybersecurity protection and intelligent academic assistance work together to create safer and more inclusive digital learning environments.
 
 Author
 
@@ -117,6 +126,8 @@ Enock Kiprono
 
 Kabarak University, Kenya
 
-GitHub: "@enockkiprono25-cmd" (https://github.com/enockkiprono25-cmd)
+"GitHub Profile" (https://github.com/enockkiprono25-cmd)
 
----
+Disclaimer
+
+CEIBA Security Suite is under active development. It is not a replacement for professional enterprise cybersecurity solutions. Test all security capabilities independently before production deployment.

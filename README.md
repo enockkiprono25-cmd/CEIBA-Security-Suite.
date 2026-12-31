@@ -58,15 +58,20 @@ File or directory| Purpose
 Installation
 
 1. Create a virtual environment
+   
 py -m venv .venv
 
 Windows PowerShell:
+
 .\\.venv\\Scripts\\Activate.ps1
 
 2. Install dependencies
+
+   
 pip install -r requirements.txt
 
-3. Configure the application
+4. Configure the application
+   
 $env:CEIBA_SECRET_KEY = "your-long-random-secret"
 
 
